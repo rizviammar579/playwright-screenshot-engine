@@ -33,22 +33,59 @@ export const generateCodeHTML = (
         <head>
             <meta charset="UTF-8">
             <style>
-            ${highlightCSS}
+                ${highlightCSS}
+
+                * {
+                    box-sizing: border-box;
+                }
 
                 body {
+                    margin: 0;
+                    padding: 0;
                     font-family: Arial, sans-serif;
-                    background: #f8fafc;
-                    padding: 30px;
+                    background: transparent;
+                }
+
+                .screenshot-card {
+                    width: 100%;
+                    background: #0b1220;
+                    color: #e2e8f0;
+                    border: 1px solid #334155;
+                    border-radius: 0px;
+                    overflow: hidden;
+                }
+
+                .header {
+                    padding: 20px 28px;
+                    border-bottom: 1px solid #334155;
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                }
+
+                .icon {
+                    color: #0ea5e9;
+                    font-size: 30px;
+                    font-weight: bold;
+                }
+
+                h2 {
+                    margin: 0;
+                    font-size: 24px;
+                    color: #f8fafc;
+                }
+
+                .code-container {
+                    padding: 20px 28px;
+                    overflow: hidden;
                 }
 
                 pre {
-                    background: #0f172a;
-                    color: #e2e8f0;
-                    padding: 24px;
-                    border-radius: 10px;
-                    font-size: 14px;
+                    margin: 0;
+                    white-space: pre-wrap;
+                    overflow-wrap: anywhere;
+                    font-size: 16px;
                     line-height: 1.6;
-                    white-space: pre;
                 }
 
                 code {
@@ -57,105 +94,170 @@ export const generateCodeHTML = (
             </style>
         </head>
         <body>
-            <h2>Source Code - ${language.toUpperCase()}</h2>
-            <pre><code>${escapeHTML(highlightedCode)}</code></pre>
+            <div class="screenshot-card">
+                <div class="code-container">
+                    <pre><code>${highlightedCode}</code></pre>
+                </div>
+            </div>
         </body>
         </html>
     `;
 };
-
-
-export const generateInputHTML = (stdin: string): string => {
-    return `
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-            <meta charset="UTF-8">
-            <style>
-            ${highlightCSS}
-
-                body {
-                    font-family: Arial, sans-serif;
-                    background: #f8fafc;
-                    padding: 30px;
-                }
-
-                pre {
-                    background: #0f172a;
-                    color: #e2e8f0;
-                    padding: 24px;
-                    border-radius: 10px;
-                    font-size: 14px;
-                    line-height: 1.6;
-                    white-space: pre-wrap;
-                    overflow-wrap: anywhere;
-                }
-            </style>
-        </head>
-        <body>
-            <h2>Input</h2>
-            <pre>${escapeHTML(stdin)}</pre>
-        </body>
-        </html>
-    `;
-};
-
 
 export const generateOutputHTML = (
-    result: ExecutionResult
+    result: ExecutionResult,
+    stdin: string
 ): string => {
+
+    const statusColor =
+        result.status === "success"
+            ? "#22c55e"
+            : result.status === "timeout" ||
+                result.status === "compilation_timeout"
+                ? "#fa6915"
+                : "#f87171";
+
     return `
         <!DOCTYPE html>
         <html lang="en">
         <head>
             <meta charset="UTF-8">
             <style>
-            ${highlightCSS}
-            
+                * {
+                    box-sizing: border-box;
+                }
+
                 body {
+                    margin: 0;
+                    padding: 0;
                     font-family: Arial, sans-serif;
-                    background: #f8fafc;
-                    padding: 30px;
+                    background: transparent;
+                }
+
+                .screenshot-card {
+                    width: 100%;
+                    background: #0b1220;
+                    color: #e2e8f0;
+                    border: 1px solid #334155;
+                    border-radius: 0;
+                    overflow: hidden;
+                }
+
+                .header {
+                    padding: 20px 28px;
+                    border-bottom: 1px solid #334155;
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                }
+
+                .icon {
+                    color: #22c55e;
+                    font-size: 28px;
+                }
+
+                h2 {
+                    margin: 0;
+                    font-size: 24px;
+                    color: #f8fafc;
+                }
+
+                .content {
+                    padding: 20px 28px;
                 }
 
                 .section {
-                    background: #0f172a;
-                    color: #e2e8f0;
-                    padding: 24px;
-                    border-radius: 10px;
-                    margin-bottom: 20px;
+                    padding-bottom: 14px;
+                    margin-bottom: 14px;
+                    border-bottom: 1px solid #334155;
+                }
+
+                h3 {
+                    margin: 0 0 10px;
+                    font-size: 17px;
+                }
+
+                .input-title {
+                    color: #38bdf8;
+                }
+
+                .output-title {
+                    color: #a78bfa;
+                }
+
+                .error-title {
+                    color: #f87171;
                 }
 
                 pre {
+                    margin: 0;
+                    color: #e2e8f0;
+                    font-family: Consolas, monospace;
+                    font-size: 15px;
+                    line-height: 1.6;
                     white-space: pre-wrap;
                     overflow-wrap: anywhere;
-                    font-size: 14px;
-                    line-height: 1.6;
                 }
 
                 .metadata {
-                    color: #475569;
-                    margin-top: 20px;
+                    display: flex;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 24px;
+                    font-size: 16px;
+                    color: #cbd5e1;
+                }
+
+                .metadata strong {
+                    color: #38bdf8;
+                }
+
+                .status {
+                    color: ${statusColor};
+                    font-weight: bold;
                 }
             </style>
         </head>
         <body>
-            <h2>Execution Results</h2>
+            <div class="screenshot-card">
+                <div class="header">
+                    <span class="icon">&#9654;</span>
+                    <h2>Execution Results</h2>
+                </div>
 
-            <div class="section">
-                <h3>Output</h3>
-                <pre>${escapeHTML(result.stdout)}</pre>
-            </div>
+                <div class="content">
+                    <div class="section">
+                        <h3 class="input-title">Input</h3>
+                        <pre>${escapeHTML(stdin || "No input")}</pre>
+                    </div>
 
-            <div class="section">
-                <h3>Error</h3>
-                <pre>${escapeHTML(result.stderr)}</pre>
-            </div>
+                    <div class="section">
+                        <h3 class="output-title">Output</h3>
+                        <pre>${escapeHTML(result.stdout || "No output")}</pre>
+                    </div>
 
-            <div class="metadata">
-                <p>Status: ${escapeHTML(result.status)}</p>
-                <p>Exit Code: ${result.exitCode ?? "N/A"}</p>
-                <p>Execution Time: ${result.executionTime} ms</p>
+                    <div class="section">
+                        <h3 class="error-title">Error</h3>
+                        <pre>${escapeHTML(result.stderr || "No errors")}</pre>
+                    </div>
+
+                    <div class="metadata">
+                        <span>
+                            Status:
+                            <strong class="status">${escapeHTML(result.status)}</strong>
+                        </span>
+
+                        <span>
+                            Exit Code:
+                            <strong>${result.exitCode ?? "N/A"}</strong>
+                        </span>
+
+                        <span>
+                            Execution Time:
+                            <strong>${result.executionTime} ms</strong>
+                        </span>
+                    </div>
+                </div>
             </div>
         </body>
         </html>

@@ -11,9 +11,8 @@ export const captureScreenshot = async (
             waitUntil: "networkidle"
         });
 
-        const screenshot = await page.screenshot({
-            type: "png",
-            fullPage: true
+        const screenshot = await page.locator(".screenshot-card").screenshot({
+            type: "png"
         });
 
         return screenshot;

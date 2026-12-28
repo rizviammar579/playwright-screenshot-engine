@@ -10,7 +10,7 @@ export interface ScreenshotRequest {
     executionResult: ExecutionResult;
 }
 
-export type ScreenshotType = "code" | "input" | "output";
+export type ScreenshotType = "code" | "output";
 
 export interface GeneratedScreenshot {
     filename: string;
