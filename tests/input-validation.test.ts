@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { generateScreenshots } from "../src/services/screenshot.service.js";
@@ -33,11 +33,28 @@ const validPayload = {
     }
 };
 
+beforeEach(() => {
+    process.env.API_KEY = "test-api-key";
+
+    vi.clearAllMocks();
+
+    mockedGenerateScreenshots.mockResolvedValue({
+        success: true,
+        screenshots: [],
+        totalScreenshots: 0
+    });
+});
+
+afterEach(() => {
+    delete process.env.API_KEY;
+});
+
 
 describe("Request Body Validation", () => {
     it("should reject an empty request body", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send();
 
         expect(response.status).toBe(400);
@@ -48,6 +65,7 @@ describe("Request Body Validation", () => {
     it("should reject an array as request body", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send([]);
 
         expect(response.status).toBe(400);
@@ -63,6 +81,7 @@ describe("Language Validation", () => {
 
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send(payload);
 
         expect(response.status).toBe(400);
@@ -72,6 +91,7 @@ describe("Language Validation", () => {
     it("should reject an unsupported language", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 language: "ruby"
@@ -89,6 +109,7 @@ describe("Code Validation", () => {
 
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send(payload);
 
         expect(response.status).toBe(400);
@@ -97,6 +118,7 @@ describe("Code Validation", () => {
     it("should reject non-string code", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 code: 123
@@ -108,6 +130,7 @@ describe("Code Validation", () => {
     it("should reject empty code", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 code: ""
@@ -119,6 +142,7 @@ describe("Code Validation", () => {
     it("should reject whitespace-only code", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 code: "   \n\t"
@@ -130,6 +154,7 @@ describe("Code Validation", () => {
     it("should reject code exceeding 100 KB", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 code: "a".repeat(100 * 1024 + 1)
@@ -146,6 +171,7 @@ describe("Stdin Validation", () => {
 
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send(payload);
 
         expect(response.status).toBe(400);
@@ -154,6 +180,7 @@ describe("Stdin Validation", () => {
     it("should reject non-string stdin", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 stdin: 123
@@ -165,6 +192,7 @@ describe("Stdin Validation", () => {
     it("should reject stdin exceeding 100 KB", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 stdin: "a".repeat(100 * 1024 + 1)
@@ -181,6 +209,7 @@ describe("Execution Result Object Validation", () => {
 
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send(payload);
 
         expect(response.status).toBe(400);
@@ -189,6 +218,7 @@ describe("Execution Result Object Validation", () => {
     it("should reject null executionResult", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: null
@@ -200,6 +230,7 @@ describe("Execution Result Object Validation", () => {
     it("should reject an array as executionResult", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: []
@@ -216,6 +247,7 @@ describe("Execution Status Validation", () => {
 
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult
@@ -227,6 +259,7 @@ describe("Execution Status Validation", () => {
     it("should reject unsupported status", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -244,6 +277,7 @@ describe("Stdout and Stderr Validation", () => {
     it("should reject non-string stdout", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -258,6 +292,7 @@ describe("Stdout and Stderr Validation", () => {
     it("should reject non-string stderr", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -278,6 +313,7 @@ describe("Exit Code Validation", () => {
 
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult
@@ -289,6 +325,7 @@ describe("Exit Code Validation", () => {
     it("should reject non-integer exitCode", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -303,6 +340,7 @@ describe("Exit Code Validation", () => {
     it("should reject string exitCode", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -318,6 +356,7 @@ describe("Exit Code Validation", () => {
     it("should accept null exitCode", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -339,6 +378,7 @@ describe("Execution Time Validation", () => {
 
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult
@@ -350,6 +390,7 @@ describe("Execution Time Validation", () => {
     it("should reject non-number executionTime", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -364,6 +405,7 @@ describe("Execution Time Validation", () => {
     it("should reject negative executionTime", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send({
                 ...validPayload,
                 executionResult: {
@@ -381,6 +423,7 @@ describe("Valid Request", () => {
     it("should accept a valid request and call the screenshot service", async () => {
         const response = await request(app)
             .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
             .send(validPayload);
 
         expect(response.status).toBe(200);

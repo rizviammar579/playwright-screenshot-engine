@@ -1,5 +1,11 @@
 import app from "./app.js";
 import { closeBrowser } from "./config/browser.js";
+import "dotenv/config";
+
+if (!process.env.API_KEY?.trim()) {
+    console.error("API_KEY is not configured. Server cannot start.");
+    process.exit(1);
+}
 
 const PORT = process.env.PORT || 4000;
 
