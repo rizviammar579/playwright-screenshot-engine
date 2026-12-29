@@ -18,14 +18,9 @@ export const generateScreenshots = async (
 ): Promise<ScreenshotResponse> => {
     const screenshots: GeneratedScreenshot[] = [];
 
-    const codePages = paginateCode(request.code);
+    const codePages = paginateCode(request.code, 40);
 
-    const sections: {
-        type: ScreenshotType;
-        html: string;
-        filename: string;
-        page: number;
-    }[] = [
+    const sections = [
         ...codePages.map((code, index) => ({
             type: "code" as const,
             html: generateCodeHTML(code, request.language),
@@ -36,12 +31,13 @@ export const generateScreenshots = async (
             type: "output" as const,
             html: generateOutputHTML(
                 request.executionResult,
-                request.stdin
+                request.stdin,
             ),
             filename: "output.png",
             page: 1
         }
     ];
+
 
     for (const section of sections) {
         const imageBuffer = await captureScreenshot(section.html);

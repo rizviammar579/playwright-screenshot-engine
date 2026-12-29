@@ -2,8 +2,8 @@ import type { Request, Response } from "express";
 import type { ScreenshotRequest } from "../types/screenshot.types.js";
 import { generateScreenshots as generateScreenshotsService } from "../services/screenshot.service.js";
 
-const MAX_CODE_SIZE = 100 * 1024; // 10KB
-const MAX_STDIN_SIZE = 100 * 1024; // 10KB
+const MAX_CODE_SIZE = 100 * 1024; // 100KB
+const MAX_STDIN_SIZE = 100 * 1024; // 100KB
 
 const supportedLanguages = [
     "cpp",

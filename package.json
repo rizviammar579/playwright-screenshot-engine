@@ -8,7 +8,10 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:validation": "vitest run tests/input-validation.test.ts",
+    "test:functional": "vitest run tests/functional.test.ts",
+    "test:language": "vitest run tests/language.test.ts"
   },
   "keywords": [],
   "author": "",

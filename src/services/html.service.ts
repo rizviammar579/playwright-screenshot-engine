@@ -213,7 +213,7 @@ export const generateOutputHTML = (
                 }
 
                 .status {
-                    color: ${statusColor};
+                    color: ${statusColor} !important;
                     font-weight: bold;
                 }
             </style>
