@@ -60,9 +60,11 @@ flowchart TD
     subgraph Engine["Playwright Screenshot Engine"]
         Auth --> Controller["Screenshot Controller"]
         Controller --> Service["Screenshot Service"]
+
         Service --> HTML["HTML Service"]
+        HTML -->|"Generated HTML"| Service
+
         Service --> Browser["Browser Service"]
-        HTML --> Browser
         Browser --> Chromium["Playwright / Chromium"]
         Chromium --> PNG["PNG Screenshots"]
         PNG --> B64["Base64 Encoding"]
