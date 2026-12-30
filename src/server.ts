@@ -21,12 +21,19 @@ const shutdown = async () => {
     isShuttingDown = true;
     console.log("Shutting down server...");
 
-    server.close(async () => {
+    server.close(async (err) => {
+    if (err) {
+        console.error("Error closing HTTP server:", err);
+    }
 
+    try {
         await closeBrowser();
-        process.exit(0);
-        
-    });
+    } catch (error) {
+        console.error("Error closing browser:", error);
+    } finally {
+        process.exit(err ? 1 : 0);
+    }
+});
 
    server.closeAllConnections();
 };

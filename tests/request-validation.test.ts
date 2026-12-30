@@ -72,6 +72,38 @@ describe("Request Body Validation", () => {
         expect(response.body.success).toBe(false);
         expect(mockedGenerateScreenshots).not.toHaveBeenCalled();
     });
+
+    it("should return 400 for malformed JSON", async () => {
+        const response = await request(app)
+            .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
+            .set("Content-Type", "application/json")
+            .send('{"language": "cpp", "code":');
+
+        expect(response.status).toBe(400);
+        expect(response.body).toEqual({
+            success: false,
+            message: "Invalid JSON request body"
+        });
+    });
+
+    it("should return 413 for oversized JSON payload", async () => {
+        const largePayload = {
+            ...validPayload,
+            code: "a".repeat(300 * 1024)
+        }
+
+        const response = await request(app)
+            .post("/api/screenshots")
+            .set("x-api-key", "test-api-key")
+            .send(largePayload);
+
+        expect(response.status).toBe(413);
+        expect(response.body).toEqual({
+            success: false,
+            message: "Request payload too large"
+        });
+    });
 });
 
 

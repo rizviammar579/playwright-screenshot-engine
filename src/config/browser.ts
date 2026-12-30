@@ -15,7 +15,10 @@ export const getBrowser = async (): Promise<Browser> => {
 
 export const closeBrowser = async (): Promise<void> => {
     if (browser) {
-        await browser.close();
-        browser = null;
+        try {
+            await browser.close();
+        } finally {
+            browser = null;
+        }
     }
 };
