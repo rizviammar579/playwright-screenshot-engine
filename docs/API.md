@@ -7,8 +7,8 @@ Default local base URL: `http://localhost:4000`
 
 | Method | Endpoint | Auth |
 |---|---|---|
-| `GET` | [`/health`](#-get-health) | Public |
-| `POST` | [`/api/screenshots`](#-post-apiscreenshots) | API key |
+| `GET` | [`/health`](#get-health) | Public |
+| `POST` | [`/api/screenshots`](#post-apiscreenshots) | API key |
 
 <br>
 
