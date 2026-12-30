@@ -15,11 +15,10 @@
 <br>
 
 
-Replace `<repository-url>` and `<repository-folder>` with your values:
 
 ```bash
-git clone <repository-url>
-cd <repository-folder>
+git clone https://github.com/rizviammar579/playwright-screenshot-engine
+cd playwright-screenshot-engine
 ```
 
 <br>
