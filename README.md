@@ -213,8 +213,10 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 ├── LICENSE
 ├── package-lock.json
 ├── package.json
+├── .env.example
 ├── src
 │   ├── app.ts
+│   ├── server.ts
 │   ├── config
 │   │   └── browser.ts
 │   ├── controllers
@@ -225,8 +227,8 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 │   │   └── error.middleware.ts
 │   ├── routes
 │   │   └── screenshot.routes.ts
-│   ├── server.ts
 │   ├── services
+│   │   ├── rate-limiter.service.ts
 │   │   ├── browser.service.ts
 │   │   ├── html.service.ts
 │   │   └── screenshot.service.ts
@@ -236,13 +238,12 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 │   └── utils
 │       └── pagination.utils.ts
 ├── tests
-│   ├── auth.test.ts
+│   ├── auth-middleware.test.ts
 │   ├── functional.test.ts
 │   ├── language.test.ts
 │   ├── rate-limiter.test.ts
 │   ├── rate-limiter-middleware.test.ts
 │   ├── request-validation.test.ts
-│   ├── tests.md
 │   └── tsconfig.json
 ├── tsconfig.json
 └── tsconfig.test.json
@@ -361,12 +362,12 @@ Tests use Vitest and Supertest.
 
 ```bash
 npm test                              # All tests
-npm run test:auth                     # Authentication
 npm run test:functional               # Screenshot generation
 npm run test:language                 # Programming languages
 npm run test:validation               # Request validation
 npm run test:rate-limiter             # Token bucket logic
 npm run test:middleware/rate-limiter  # Rate limiter middleware
+npm run test:middleware/auth          # Authentication
 ```
 
 <br>

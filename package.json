@@ -12,9 +12,9 @@
     "test:validation": "vitest run tests/request-validation.test.ts",
     "test:functional": "vitest run tests/functional.test.ts",
     "test:language": "vitest run tests/language.test.ts",
-    "test:auth": "vitest run tests/auth.test.ts",
     "test:rate-limiter": "vitest run test/rate-limiter.test.ts",
-    "test:middleware/rate-limiter": "vitest run test/rate-limiter-middleware.test.ts"
+    "test:middleware/rate-limiter": "vitest run test/rate-limiter-middleware.test.ts",
+    "test:middleware/auth": "vitest run tests/auth-middleware.test.ts"
   },
   "keywords": [],
   "author": "",
