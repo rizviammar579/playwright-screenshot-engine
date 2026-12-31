@@ -208,6 +208,7 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 ├── LICENSE
 ├── package-lock.json
 ├── package.json
+├── .env.example
 ├── src
 │   ├── app.ts
 │   ├── server.ts
