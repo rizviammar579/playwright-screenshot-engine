@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { timingSafeEqual } from "node:crypto";
 
-export const authenticateApiKey = (
+export const authenticateRequest = (
     req: Request,
     res: Response,
     next: NextFunction
