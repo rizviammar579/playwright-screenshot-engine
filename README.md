@@ -1,4 +1,6 @@
- <div align="center">
+
+
+<div align="center">
 
 # Playwright Screenshot Engine
 
@@ -44,6 +46,7 @@ Playwright Screenshot Engine is a microservice that renders source code and exec
 | 🖼️ | **PNG over JSON** | Images returned as Base64 strings |
 | 🔐 | **API-key authentication** | `x-api-key` header, compared with `timingSafeEqual` |
 | 🛡️ | **Request validation** | Type checks and payload size limits |
+| 🚦 | **Rate limiting** | In-memory token bucket to control request frequency |
 
 <br>
 
@@ -58,7 +61,8 @@ flowchart TD
     Client(["Client"]) -->|"POST /api/screenshots"| Auth["Authentication Middleware"]
 
     subgraph Engine["Playwright Screenshot Engine"]
-        Auth --> Controller["Screenshot Controller"]
+        Auth --> RateLimiter["Rate Limiter Middleware"]
+        RateLimiter --> Controller["Screenshot Controller"]
         Controller --> Service["Screenshot Service"]
 
         Service --> HTML["HTML Service"]
@@ -94,6 +98,8 @@ sequenceDiagram
     DE->>DE: Execute program
     DE-->>AC: Execution result
     AC->>SE: Source code, language, stdin, execution result
+    SE->>SE: Authenticate request
+    SE->>SE: Check rate limit
     SE->>SE: Render HTML and capture screenshots
     SE-->>AC: Base64 PNG images (JSON)
     AC->>AC: Generate DOCX assignment
@@ -142,7 +148,6 @@ The output screenshot uses color to make results easy to scan:
 
 <br>
 
-
 <a id="preview"></a>
 ## Preview
 
@@ -186,10 +191,10 @@ A formatted execution summary displaying standard input, standard output, errors
 
 ## API Overview
 
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/health` | Public | Check service availability |
-| `POST` | `/api/screenshots` | `x-api-key` | Generate code and output screenshots |
+| Method | Endpoint | Auth | Rate limited | Description |
+|---|---|---|---|---|
+| `GET` | `/health` | Public | No | Check service availability |
+| `POST` | `/api/screenshots` | `x-api-key` | Yes | Generate code and output screenshots |
 
 <br>
 
@@ -216,6 +221,7 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 │   │   └── screenshot.controller.ts
 │   ├── middleware
 │   │   ├── auth.middleware.ts
+│   │   ├── rate-limiter.middleware.ts
 │   │   └── error.middleware.ts
 │   ├── routes
 │   │   └── screenshot.routes.ts
@@ -233,6 +239,8 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 │   ├── auth.test.ts
 │   ├── functional.test.ts
 │   ├── language.test.ts
+│   ├── rate-limiter.test.ts
+│   ├── rate-limiter-middleware.test.ts
 │   ├── request-validation.test.ts
 │   ├── tests.md
 │   └── tsconfig.json
@@ -273,6 +281,31 @@ Documentation lives in `docs/` ([setup](docs/SETUP.md), [API](docs/API.md)), wit
 | 📄 **40-line code pagination** | Keeps code images organized and readable in assignment documents |
 | 📦 **Base64 PNG responses** | Auto-Complete receives image data in the JSON response, with no separate image hosting |
 | ✂️ **Execution separate from rendering** | Docker Code Execution Engine runs programs, this service only renders, and Auto-Complete coordinates both |
+| 🔐 **API-key authentication** | Restricts screenshot generation to clients with a valid API key |
+| 🚦 **Token bucket rate limiter** | Limits request frequency and protects the screenshot generation endpoint from excessive requests |
+
+<br>
+
+## Rate Limiting
+
+The screenshot generation endpoint uses an in-memory token bucket rate limiter.
+
+| Setting | Value |
+|---|---|
+| Initial bucket capacity | 5 tokens |
+| Maximum tokens | 5 |
+| Refill rate | 1 token per second |
+| Cost per request | 1 token |
+| Protected endpoint | `POST /api/screenshots` |
+| Health endpoint | Not rate limited |
+
+Each authenticated request consumes one token. Tokens refill at one token per second, up to the maximum capacity of five.
+
+When no tokens are available, the server responds with **HTTP 429 Too Many Requests**.
+
+API-key authentication runs before the rate limiter. Requests with missing or invalid API keys are rejected before consuming rate-limit tokens.
+
+The rate limiter maintains separate in-memory buckets based on client IP. Its state is reset when the server restarts and is not shared between multiple server instances.
 
 <br>
 
@@ -321,15 +354,19 @@ Tests use Vitest and Supertest.
 | Functional | Screenshot generation workflow |
 | Language | Supported programming languages |
 | Validation | Request body and input validation |
+| Rate Limiter | Token bucket logic and token refill |
+| Rate Limiter Middleware | Middleware behaviour and HTTP 429 responses |
 
 <br>
 
 ```bash
-npm test                  # All tests
-npm run test:auth         # Authentication
-npm run test:functional   # Screenshot generation
-npm run test:language     # Programming languages
-npm run test:validation   # Request validation
+npm test                              # All tests
+npm run test:auth                     # Authentication
+npm run test:functional               # Screenshot generation
+npm run test:language                 # Programming languages
+npm run test:validation               # Request validation
+npm run test:rate-limiter             # Token bucket logic
+npm run test:middleware/rate-limiter  # Rate limiter middleware
 ```
 
 <br>
@@ -348,3 +385,4 @@ Possible future improvements, **not currently implemented**:
 ## License
 
 See [LICENSE](LICENSE) for the terms that apply to this project.
+

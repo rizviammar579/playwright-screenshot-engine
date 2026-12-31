@@ -1,3 +1,5 @@
+
+
 # Setup Guide
 
 <br>
@@ -14,8 +16,6 @@
 
 <br>
 
-
-
 ```bash
 git clone https://github.com/rizviammar579/playwright-screenshot-engine
 cd playwright-screenshot-engine
@@ -23,22 +23,19 @@ cd playwright-screenshot-engine
 
 <br>
 
-
 ## 2. Install Dependencies
 
 <br>
 
-
 ```bash
 npm install
 ```
-<br>
 
+<br>
 
 ## 3. Install Chromium
 
 <br>
-
 
 Playwright needs its browser binary to capture screenshots:
 
@@ -48,11 +45,9 @@ npx playwright install chromium
 
 <br>
 
-
 ## 4. Configure the Environment
 
 <br>
-
 
 Create a `.env` file in the project root:
 
@@ -63,7 +58,6 @@ API_KEY=your_secure_api_key
 
 <br>
 
-
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
 | `PORT` | No | `4000` | Port the HTTP server listens on |
@@ -73,16 +67,13 @@ API_KEY=your_secure_api_key
 
 Clients such as Auto-Complete must send the same value in the `x-api-key` header.
 
-
 > Never commit `.env` or a real API key. Make sure `.env` is listed in `.gitignore`.
 
 <br>
 
-
 ## 5. Run the Development Server
 
 <br>
-
 
 ```bash
 npm run dev
@@ -90,11 +81,9 @@ npm run dev
 
 <br>
 
-
 This runs the server with `tsx watch`, which restarts it when source files change.
 
 <br>
-
 
 Check availability (no API key needed):
 
@@ -104,11 +93,9 @@ curl -i http://localhost:4000/health
 
 <br>
 
-
 ## 6. Build and Run for Production
 
 <br>
-
 
 ```bash
 npm run build   # Compile TypeScript
@@ -119,11 +106,9 @@ On the production host, install Chromium and provide `API_KEY` (and `PORT` if ne
 
 <br>
 
-
 ## 7. Port Configuration
 
 <br>
-
 
 To use another port, change `PORT` in `.env` and restart the server:
 
@@ -135,11 +120,9 @@ Update the client's service URL to match.
 
 <br>
 
-
 ## 8. Run Tests
 
 <br>
-
 
 Install Chromium first, since screenshot generation depends on it.
 
@@ -150,14 +133,42 @@ Install Chromium first, since screenshot generation depends on it.
 | `npm run test:functional` | Run functional tests |
 | `npm run test:language` | Run language tests |
 | `npm run test:validation` | Run request validation tests |
+| `npm run test:rate-limiter` | Run token bucket logic tests |
+| `npm run test:middleware/rate-limiter` | Run rate limiter middleware tests |
 
 <br>
 
+## Rate Limiting
+
+<br>
+
+The `POST /api/screenshots` endpoint uses an in-memory token bucket rate limiter.
+
+| Setting | Value |
+|---|---|
+| Initial bucket capacity | 5 tokens |
+| Maximum tokens | 5 |
+| Refill rate | 1 token per second |
+| Cost per request | 1 token |
+
+Each authenticated request consumes one token. Tokens refill at one token per second, up to the maximum capacity of five.
+
+When no tokens are available, the server responds with `429 Too Many Requests`.
+
+The API-key authentication middleware runs before the rate limiter, so requests with missing or invalid API keys do not consume rate-limit tokens.
+
+**Important implementation details:**
+
+- Rate limits are tracked separately for each client IP.
+- Rate-limit state is stored in memory and resets when the server restarts.
+- Rate-limit state is not shared across multiple server instances.
+- `GET /health` is not rate limited.
+
+<br>
 
 ## Troubleshooting
 
 <br>
-
 
 ### Chromium executable is missing
 
@@ -169,7 +180,6 @@ npx playwright install chromium
 
 <br>
 
-
 ### Chromium fails to launch on Linux
 
 Missing system libraries are a common cause. This installs Chromium with its dependencies and may require administrator rights:
@@ -180,13 +190,11 @@ npx playwright install --with-deps chromium
 
 <br>
 
-
 ### The server does not start
 
 Check that `.env` is in the project root, that `API_KEY` is set and not empty, and that you run commands from the project root.
 
 <br>
-
 
 ### Port already in use
 
@@ -199,13 +207,17 @@ netstat -ano | findstr :4000   # Windows
 
 <br>
 
-
 ### `401` responses
 
 The `x-api-key` header must be present and exactly match `API_KEY`. Restart the server after editing `.env`.
 
 <br>
 
+### `429` responses
+
+The rate limiter has no available tokens. Wait for tokens to refill before sending more requests. Tokens refill at one token per second, up to a maximum of five.
+
+<br>
 
 ### `npm start` fails after cloning
 
@@ -223,18 +235,18 @@ On minimal Linux images, fonts for some scripts or emoji may be absent. Install 
 
 <br>
 
-
 | Setting | Value |
 |---|---|
 | Express JSON body limit | 250 KB |
 | Maximum `code` size | 100 KB |
 | Maximum `stdin` size | 100 KB |
 | Code lines per screenshot | 40 |
+| Rate limiter capacity | 5 tokens |
+| Rate limiter refill rate | 1 token/second |
 | Public endpoint | `GET /health` |
 | Protected endpoint | `POST /api/screenshots` |
 
 <br>
-
 
 These limits are not environment variables.
 

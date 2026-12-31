@@ -7,6 +7,10 @@ vi.mock("../src/services/screenshot.service.js", () => ({
     generateScreenshots: vi.fn()
 }));
 
+vi.mock("../src/middleware/rate-limiter.middleware.js", () => ({
+    rateLimiter: (_req: any, _res: any, next: any) => next()
+}));
+
 const mockedGenerateScreenshots = vi.mocked(generateScreenshots);
 
 beforeEach(() => {
