@@ -210,6 +210,7 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 ├── package.json
 ├── src
 │   ├── app.ts
+│   ├── server.ts
 │   ├── config
 │   │   └── browser.ts
 │   ├── controllers
@@ -219,7 +220,6 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 │   │   └── error.middleware.ts
 │   ├── routes
 │   │   └── screenshot.routes.ts
-│   ├── server.ts
 │   ├── services
 │   │   ├── browser.service.ts
 │   │   ├── html.service.ts
@@ -230,11 +230,10 @@ See the [API Reference](docs/API.md) for schemas, limits and errors.
 │   └── utils
 │       └── pagination.utils.ts
 ├── tests
-│   ├── auth.test.ts
+│   ├── auth-middleware.test.ts
 │   ├── functional.test.ts
 │   ├── language.test.ts
 │   ├── request-validation.test.ts
-│   ├── tests.md
 │   └── tsconfig.json
 ├── tsconfig.json
 └── tsconfig.test.json
@@ -273,6 +272,7 @@ Documentation lives in `docs/` ([setup](docs/SETUP.md), [API](docs/API.md)), wit
 | 📄 **40-line code pagination** | Keeps code images organized and readable in assignment documents |
 | 📦 **Base64 PNG responses** | Auto-Complete receives image data in the JSON response, with no separate image hosting |
 | ✂️ **Execution separate from rendering** | Docker Code Execution Engine runs programs, this service only renders, and Auto-Complete coordinates both |
+| 🔐 **API-key authentication** | Protects screenshot generation by allowing only clients with a valid API key to access the endpoint |
 
 <br>
 
@@ -325,11 +325,11 @@ Tests use Vitest and Supertest.
 <br>
 
 ```bash
-npm test                  # All tests
-npm run test:auth         # Authentication
-npm run test:functional   # Screenshot generation
-npm run test:language     # Programming languages
-npm run test:validation   # Request validation
+npm test                             # All tests
+npm run test:functional              # Screenshot generation
+npm run test:language                # Programming languages
+npm run test:validation              # Request validation
+npm run test:middleware/auth         # Authentication
 ```
 
 <br>

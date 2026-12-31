@@ -145,11 +145,11 @@ Install Chromium first, since screenshot generation depends on it.
 
 | Command | Purpose |
 |---|---|
-| `npm test` | Run all Vitest tests |
-| `npm run test:auth` | Run authentication tests |
+| `npm run test` | Run all Vitest tests |
 | `npm run test:functional` | Run functional tests |
 | `npm run test:language` | Run language tests |
 | `npm run test:validation` | Run request validation tests |
+| `npm run test:middleware/auth` | Run authentication tests |
 
 <br>
 

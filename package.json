@@ -12,7 +12,7 @@
     "test:validation": "vitest run tests/request-validation.test.ts",
     "test:functional": "vitest run tests/functional.test.ts",
     "test:language": "vitest run tests/language.test.ts",
-    "test:auth": "vitest run tests/auth.test.ts"
+    "test:middleware/auth": "vitest run tests/auth-middleware.test.ts"
   },
   "keywords": [],
   "author": "",
